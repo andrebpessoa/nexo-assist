@@ -44,12 +44,12 @@ describe("README", () => {
 			.filter((l) => l.startsWith("## "))
 			.map((l) => l.slice(3).trim());
 		for (const section of [
-			"Como rodar",
-			"Arquitetura",
-			"Como o agent decide",
-			"Como garanti a qualidade das decisões",
+			"Quick start",
+			"Architecture",
+			"How the agent decides",
+			"Evaluation",
 			"Trade-offs",
-			"O que faria com mais tempo",
+			"Future work",
 		])
 			expect(headings).toContain(section);
 	});
@@ -57,15 +57,15 @@ describe("README", () => {
 	test("README explains the model and the cost per conversation", () => {
 		const perConversation = /US\$ ([0-9.]+) por conversa/.exec(result)?.[1];
 		expect(perConversation).toBeDefined();
-		expect(readme).toContain(`US$ ${perConversation} por conversa`);
-		expect(readme).toContain("**Escolha do modelo.**");
+		expect(readme).toContain(`US$ ${perConversation} per conversation`);
+		expect(readme).toContain("**Model choice.**");
 		expect(readme).toContain("google/gemini-3.5-flash-lite");
 	});
 
 	test("README justifies the module split", () => {
 		for (const module of ["apps/web", "packages/agent", "packages/tickets"])
 			expect(readme).toContain(`\`${module}\``);
-		expect(readme).toContain("**Por que separar assim.**");
+		expect(readme).toContain("**Why the modules are separate.**");
 		expect(readme).toContain("TicketService");
 	});
 
@@ -77,15 +77,30 @@ describe("README", () => {
 		);
 		const total = /\*\*Total\*\*: ([0-9]+%)/.exec(result)?.[1];
 		expect(total).toBeDefined();
-		expect(readme).toContain(`**${total}** dos campos`);
+		expect(readme).toContain(`**${total}** of expected fields`);
 		// Every rule of the run shows in the README with the same score.
 		const rules = [...result.matchAll(/^\s*(\d+%)\s+(\d+\/\d+)\s+(.+)$/gm)].map(
 			(m) => ({ pct: m[1], count: m[2], rule: (m[3] as string).trim() }),
 		);
 		expect(rules.length).toBeGreaterThanOrEqual(10);
+		const ruleNames: Record<string, string> = {
+			"Saudação e mensagens vagas": "Greetings and vague requests",
+			"Central de ajuda antes do chamado": "Help articles before ticket creation",
+			"Consulta de chamados": "Ticket lookup",
+			"Vencido: oferecer analista": "Offer an analyst for overdue tickets",
+			"Privacidade": "Privacy",
+			"Prioridade por impacto e urgência": "Priority from impact and urgency",
+			"Crítica: criar e transferir": "Create and escalate critical tickets",
+			"Perguntar uma coisa por vez": "One question at a time",
+			"Sem duplicar: complementar ou reabrir": "Update or reopen duplicate tickets",
+			"Confirmar antes de gravar": "Confirm before writing",
+			"Transferir para analista": "Analyst handoff",
+			"Só TI": "IT scope",
+			"Seguir as regras": "Rule adherence",
+		};
 		const lines = readme.split("\n");
 		for (const { pct, count, rule } of rules) {
-			const line = lines.find((l) => l.startsWith(`| ${rule} `));
+			const line = lines.find((l) => l.startsWith(`| ${ruleNames[rule]} |`));
 			expect(line, rule).toBeDefined();
 			expect(line, rule).toContain(`${pct} (${count})`);
 		}
@@ -95,8 +110,8 @@ describe("README", () => {
 		expect(readme).toContain("https://aistudio.google.com/apikey");
 		expect(readme).toContain("GOOGLE_GENERATIVE_AI_API_KEY");
 		expect(readme).toContain("LLM_MODEL");
-		expect(readme).toContain("limites por projeto");
-		expect(readme).toContain("dados fictícios");
+		expect(readme).toContain("per-project limits");
+		expect(readme).toContain("fictional data");
 	});
 
 	test("README explains the deploy and how keys are protected", () => {
@@ -118,7 +133,7 @@ describe("README", () => {
 			".env.production.local",
 			"RATE_LIMIT_PER_MINUTE",
 			"LLM_DAILY_LIMIT",
-			"Limite de uso atingido. Tente mais tarde.",
+			"HTTP 429",
 			"SEED_TOKEN",
 			"/admin/seed",
 		])
